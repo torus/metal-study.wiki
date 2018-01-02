@@ -1,5 +1,3 @@
-# Drawing Filled Bézier Curve with Metal Shader
-
 ![](https://github.com/torus/metal-study/raw/master/metal-bezier.png)
 
 ### 概要
