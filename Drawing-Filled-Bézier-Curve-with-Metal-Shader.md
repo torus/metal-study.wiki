@@ -15,24 +15,24 @@ uv 空間上の全ての点について、その点から曲線上の全ての�
 
 ベジェ曲線は全ての t について、図の点 B で線分 R<sub>0</sub>R<sub>1</sub> と接する事実を利用する。
 
-R<sub>0</sub> と R<sub>1</sub> を通る直線の方程式を lx + my + n = 0 とする。ある点 (x<sub>0</sub>, y<sub>0</sub>) がこの直線のどちら側にあるかは、lx<sub>0</sub> + my<sub>0</sub> + n の符号を調べれば分かる。（このプログラムでは間違えて外側を塗ってしまった。）この方程式の l、m および n の値を 4 個の制御点の座標と t の値から頑張って求める。この時ベクトル (l, m) がこの直線の法線になることを利用する。
+R<sub>0</sub> と R<sub>1</sub> を通る直線の方程式を lx + my + n = 0 とする。ある点 (x<sub>0</sub>, y<sub>0</sub>) がこの直線のどちら側にあるかは、lx<sub>0</sub> + my<sub>0</sub> + n の符号を調べれば分かる。この方程式の l、m および n の値を 4 個の制御点の座標と t の値から頑張って求める。この時ベクトル (l, m) がこの直線の法線になることを利用する。
 
 l = l<sub>2</sub>t<sup>2</sup> + l<sub>1</sub>t + l<sub>0</sub>
 
 と書く事にすると、
 
 ```c++
-    float l2 = - p.y + 3 * q.y - 3 * r.y + s.y;
-    float l1 = 2 * p.y - 4 * q.y + 2 * r.y;
-    float l0 = - p.y + q.y;
+    float l2 = - (- p.y + 3 * q.y - 3 * r.y + s.y);
+    float l1 = - (2 * p.y - 4 * q.y + 2 * r.y);
+    float l0 = - (- p.y + q.y);
 ```
 
 となる。m についても同様に
 
 ```c++
-    float m2 = - (- p.x + 3 * q.x - 3 * r.x + s.x);
-    float m1 = - (2 * p.x - 4 * q.x + 2 * r.x);
-    float m0 = - (- p.x + q.x);
+    float m2 = - p.x + 3 * q.x - 3 * r.x + s.x;
+    float m1 = 2 * p.x - 4 * q.x + 2 * r.x;
+    float m0 = - p.x + q.x;
 ```
 
 となる。
@@ -45,13 +45,52 @@ l(x - u<sub>0</sub>) + m(y - u<sub>1</sub>) = 0
 
 n = - (lu<sub>0</sub> + mu<sub>1</sub>)
 
-となる。ところで、R<sub>0</sub> の位置を t と制御点の位置ベクトル p、q、r、s を使って書くと
+となる。ところで、R<sub>0</sub> の位置 (u<sub>0</sub>, u<sub>1</sub>) を t と制御点の位置ベクトル p、q、r、s を使って書くと
 
 (1 - t)<sup>2</sup>p + 2t(1 - t)q + t<sup>2</sup>r
 
-となるので、上の l、m の値も使うと n は t の 4 次多項式になる。
+となり、x 座標 u<sub>0</sub> = u<sub>02</sub>t<sup>2</sup> + u<sub>01</sub>t + u<sub>00</sub> とすると
 
-（つづく）
+```c++
+    float u02 = - p.x - 2 * q.x + r.x;
+    float u01 = - 2 * p.x + 2 * q.x;
+    float u00 = p.x;
+```
+
+と書ける。これを使って lu<sub>0</sub> = lu<sub>04</sub>t<sup>4</sup> + lu<sub>03</sub>t<sup>3</sup> + lu<sub>02</sub>t<sup>2</sup> + lu<sub>01</sub>t + lu<sub>00</sub> と書く事にすると、
+
+```c++
+    float lu04 = l2 * u02;
+    float lu03 = l1 * u02 + l2 * u01;
+    float lu02 = l2 * u00 + l1 * u01 + l0 * u02;
+    float lu01 = l0 * u01 + l1 * u00;
+    float lu00 = l0 * u00;
+```
+
+となる。mu<sub>1</sub> についても同様の計算をすると
+
+```c++
+    float mu14 = m2 * u12;
+    float mu13 = m1 * u12 + m2 * u11;
+    float mu12 = m2 * u10 + m1 * u11 + m0 * u12;
+    float mu11 = m0 * u11 + m1 * u10;
+    float mu10 = m0 * u10;
+```
+
+が得られる。
+
+上記の結果を使ってある点 (x, y) からそれぞれの t におけるベジェ曲線の接線への符号付き距離は、at<sup>4</sup> + bt<sup>3</sup> + ct<sup>2</sup> + dt<sup>1</sup> + e と書けて、
+
+```c++
+    float a = - (lu04 + mu14);
+    float b = (- (lu03 + mu13)) / a;
+    float c = (l2 * x + m2 * y - (lu02 + mu12)) / a;
+    float d = (l1 * x + m1 * y - (lu01 + mu11)) / a;
+    float e = (l0 * x + m0 * y - (lu00 + mu10)) / a;
+```
+
+である。この 4 次多項式が実根を持たない (x, y) の集合がベジェ曲線で囲まれた領域である。
+
 
 ### 参考ページ
 
