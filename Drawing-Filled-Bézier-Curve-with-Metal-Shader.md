@@ -79,7 +79,7 @@ n = - (lu<sub>0</sub> + mu<sub>1</sub>)
 
 が得られる。
 
-上記の結果を使ってある点 (x, y) からそれぞれの t におけるベジェ曲線の接線への符号付き距離は、at<sup>4</sup> + bt<sup>3</sup> + ct<sup>2</sup> + dt<sup>1</sup> + e と書けて、
+上記の結果を使ってある点 (x, y) からそれぞれの t におけるベジェ曲線の接線への符号付き距離は、t<sup>4</sup> + bt<sup>3</sup> + ct<sup>2</sup> + dt<sup>1</sup> + e と書けて、
 
 ```c++
     float a = - (lu04 + mu14);
